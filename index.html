@@ -1,0 +1,351 @@
+<!-- Chosen Palette: Tailwind CSS Emerald & Slate -->
+<!-- Application Structure Plan: Se ha diseñado una aplicación de una sola página (SPA) con una estructura de "dashboard" o panel de control. La navegación principal se realiza mediante botones que revelan dinámicamente secciones de contenido (Semana, Día 1, Día 2, Guía). Esta estructura se eligió sobre la de un documento estático para mejorar la experiencia de usuario, permitiendo un acceso rápido y enfocado a la información relevante en cada momento (qué toca hoy, cómo se hace un ejercicio, etc.), lo cual es ideal para una consulta rápida en un entorno de entrenamiento como un gimnasio o una pista de pádel. El flujo es intuitivo: el usuario ve primero su semana completa y puede profundizar en los detalles con un solo clic. -->
+<!-- Visualization & Content Choices: 1. Resumen Semanal (Informar/Organizar): Se utiliza un gráfico de Donut (Chart.js/Canvas) para visualizar la distribución del esfuerzo semanal (pádel, físico, descanso), ofreciendo un resumen cuantitativo instantáneo. El calendario semanal se presenta en formato de tarjetas (HTML/Tailwind) para mayor claridad visual. 2. Rutinas Diarias (Instruir): Las tablas de ejercicios se han transformado en tarjetas individuales por cada fase y ejercicio. Este formato es más legible en dispositivos móviles y permite una mejor separación visual de la información (series, repeticiones, descansos). 3. Guía de Progresión (Referencia): Se emplea un componente de "acordeón" (HTML/CSS/JS). Esta interacción permite al usuario ver todos los ejercicios disponibles y expandir únicamente aquel del que necesita información, manteniendo la interfaz limpia y sin sobrecarga de información. Se confirma que no se ha utilizado SVG ni Mermaid.js, empleando únicamente Canvas para el gráfico y HTML/CSS para el resto de elementos visuales. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plan de Entrenamiento de Pádel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .nav-button.active {
+            background-color: #10b981;
+            color: white;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+        .accordion-header {
+            cursor: pointer;
+        }
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+    <div class="container mx-auto p-4 md:p-8 max-w-5xl">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-bold text-emerald-600">Mi Plan de Pádel</h1>
+            <p class="text-slate-500 mt-2">Objetivo: Construir fuerza, potencia y resistencia para el siguiente nivel.</p>
+        </header>
+
+        <nav class="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-4 mb-8">
+            <button class="nav-button active font-semibold py-3 px-4 rounded-lg bg-white shadow-sm transition-all duration-300" onclick="showTab('semana')">
+                🗓️ Mi Semana
+            </button>
+            <button class="nav-button font-semibold py-3 px-4 rounded-lg bg-white shadow-sm transition-all duration-300" onclick="showTab('dia1')">
+                ⚡ Día 1: Fuerza
+            </button>
+            <button class="nav-button font-semibold py-3 px-4 rounded-lg bg-white shadow-sm transition-all duration-300" onclick="showTab('dia2')">
+                🚀 Día 2: Potencia
+            </button>
+            <button class="nav-button font-semibold py-3 px-4 rounded-lg bg-white shadow-sm transition-all duration-300" onclick="showTab('guia')">
+                📚 Guía y Progresión
+            </button>
+        </nav>
+
+        <main>
+            <!-- Sección Semana -->
+            <div id="semana" class="tab-content active">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="md:col-span-2 bg-white p-6 rounded-lg shadow-md">
+                        <h2 class="text-2xl font-bold mb-4 text-emerald-700">Plan Semanal General</h2>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                            <div class="border-l-4 border-emerald-400 bg-emerald-50 p-4 rounded-md">
+                                <p class="font-bold">Lunes</p><p class="text-sm text-slate-600">Clase / Partido Pádel</p>
+                            </div>
+                            <div class="border-l-4 border-sky-400 bg-sky-50 p-4 rounded-md">
+                                <p class="font-bold">Martes</p><p class="text-sm text-slate-600"><b>Físico: DÍA 1</b></p>
+                            </div>
+                            <div class="border-l-4 border-amber-400 bg-amber-50 p-4 rounded-md">
+                                <p class="font-bold">Miércoles</p><p class="text-sm text-slate-600">Descanso Activo</p>
+                            </div>
+                            <div class="border-l-4 border-emerald-400 bg-emerald-50 p-4 rounded-md">
+                                <p class="font-bold">Jueves</p><p class="text-sm text-slate-600">Clase / Partido Pádel</p>
+                            </div>
+                             <div class="border-l-4 border-sky-400 bg-sky-50 p-4 rounded-md">
+                                <p class="font-bold">Viernes</p><p class="text-sm text-slate-600"><b>Físico: DÍA 2</b></p>
+                            </div>
+                             <div class="border-l-4 border-emerald-400 bg-emerald-50 p-4 rounded-md">
+                                <p class="font-bold">Sábado</p><p class="text-sm text-slate-600">Partido (Opcional)</p>
+                            </div>
+                             <div class="border-l-4 border-rose-400 bg-rose-50 p-4 rounded-md">
+                                <p class="font-bold">Domingo</p><p class="text-sm text-slate-600">Descanso Total</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-white p-6 rounded-lg shadow-md flex flex-col justify-center items-center">
+                         <h3 class="text-xl font-bold mb-4 text-emerald-700">Distribución Semanal</h3>
+                         <div class="chart-container w-full max-w-xs mx-auto h-64">
+                             <canvas id="semanaChart"></canvas>
+                         </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sección Día 1 -->
+            <div id="dia1" class="tab-content">
+                 <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-1 text-emerald-700">Día 1: Enfoque en Fuerza y Agilidad</h2>
+                    <p class="text-slate-500 mb-6">Duración estimada: 70 minutos</p>
+
+                    <!-- Calentamiento -->
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Calentamiento (10 min)</h3>
+                        <div class="space-y-3">
+                            <div class="bg-slate-100 p-4 rounded-lg">Movilidad Articular: 2 series x 15 seg c/u</div>
+                            <div class="bg-slate-100 p-4 rounded-lg">Saltar la soga / Jumping Jacks: 3 series x 1 min</div>
+                        </div>
+                    </div>
+
+                    <!-- Fuerza -->
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Bloque: Fuerza (35 min)</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Sentadillas:</b> 3 series x 12 reps (Descanso: 60-90s)</div>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Estocadas:</b> 3 series x 10 reps p/pierna (Descanso: 60s)</div>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Puente de Glúteos:</b> 3 series x 15 reps (Descanso: 60s)</div>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Elevación de Talones:</b> 3 series x 20 reps (Descanso: 45s)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Agilidad -->
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Bloque: Agilidad (10 min)</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Desplazamientos Laterales:</b> 4 series x 30 seg (Descanso: 45s)</div>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>T-Drill con conos:</b> 5 series x 1 pasada (Descanso: 60s)</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Core y Vuelta a la Calma -->
+                     <div class="grid md:grid-cols-2 gap-4">
+                         <div>
+                            <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Core (5 min)</h3>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Plancha Frontal:</b> 3 series x 45-60 seg</div>
+                        </div>
+                         <div>
+                            <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Vuelta a la Calma (10 min)</h3>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Estiramientos Estáticos:</b> 30 seg por músculo</div>
+                        </div>
+                     </div>
+                 </div>
+            </div>
+
+            <!-- Sección Día 2 -->
+            <div id="dia2" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-1 text-emerald-700">Día 2: Enfoque en Potencia y Resistencia</h2>
+                    <p class="text-slate-500 mb-6">Duración estimada: 65 minutos</p>
+
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Calentamiento (10 min)</h3>
+                        <div class="space-y-3">
+                            <div class="bg-slate-100 p-4 rounded-lg">Movilidad Articular: 2 series x 15 seg c/u</div>
+                            <div class="bg-slate-100 p-4 rounded-lg">Saltos suaves en el lugar: 3 series x 1 min</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Bloque: Potencia (20 min)</h3>
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Sentadillas con Salto:</b> 4 series x 8 reps (Descanso: 90s)</div>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Saltos al cajón:</b> 4 series x 6 reps (Descanso: 90s)</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Bloque: Resistencia HIIT (20 min)</h3>
+                        <div class="bg-slate-100 p-4 rounded-lg">
+                           <p class="font-bold">Elige una opción:</p>
+                           <ul class="list-disc list-inside mt-2 text-slate-700">
+                               <li><b>Cinta / Bici:</b> 10-12 rondas (30s trabajo / 60s recuperación)</li>
+                               <li><b>Burpees:</b> 8 rondas (30s trabajo / 60s recuperación)</li>
+                               <li><b>Sprints en Pista:</b> 10 rondas (ida y vuelta / 45s recuperación)</li>
+                           </ul>
+                        </div>
+                    </div>
+
+                    <div class="grid md:grid-cols-2 gap-4">
+                         <div>
+                            <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Core (5 min)</h3>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Plancha Lateral:</b> 3 series x 30-45 seg p/lado</div>
+                        </div>
+                         <div>
+                            <h3 class="text-xl font-semibold border-b-2 border-emerald-200 pb-2 mb-4">Vuelta a la Calma (10 min)</h3>
+                            <div class="bg-slate-100 p-4 rounded-lg"><b>Estiramientos Estáticos:</b> 30 seg por músculo</div>
+                        </div>
+                     </div>
+                </div>
+            </div>
+
+            <!-- Sección Guía -->
+            <div id="guia" class="tab-content">
+                <div class="bg-white p-6 rounded-lg shadow-md">
+                    <h2 class="text-2xl font-bold mb-4 text-emerald-700">Guía de Ejercicios y Progresión</h2>
+                    <p class="text-slate-500 mb-6">La clave es la <b>sobrecarga progresiva</b>. Aumenta la dificultad gradualmente para seguir mejorando.</p>
+                    <div id="accordion-container" class="space-y-2">
+                        <!-- Accordion items will be generated by JS -->
+                    </div>
+                </div>
+                
+                <div class="mt-6 bg-amber-100 border-l-4 border-amber-500 text-amber-800 p-4 rounded-lg shadow-md">
+                    <h3 class="font-bold text-lg">Notas Importantes del Plan</h3>
+                    <ul class="list-disc list-inside mt-2 space-y-1">
+                        <li><b>La consistencia es la clave:</b> Es mejor entrenar bien 2 veces por semana que 4 veces mal.</li>
+                        <li><b>Escucha a tu cuerpo:</b> Diferencia entre molestia muscular (esfuerzo) y dolor articular (alerta).</li>
+                        <li><b>Calentamiento y estiramiento no son opcionales:</b> Son vitales para rendir y prevenir lesiones.</li>
+                        <li><b>Hidratación y Nutrición:</b> Son el combustible para tu rendimiento y recuperación.</li>
+                    </ul>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const tabs = document.querySelectorAll('.tab-content');
+        const navButtons = document.querySelectorAll('.nav-button');
+
+        function showTab(tabId) {
+            tabs.forEach(tab => {
+                if (tab.id === tabId) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+
+            navButtons.forEach(button => {
+                if (button.getAttribute('onclick').includes(`'${tabId}'`)) {
+                    button.classList.add('active');
+                } else {
+                    button.classList.remove('active');
+                }
+            });
+        }
+
+        const accordionData = [
+            { title: "Sentadillas", content: "<b>Técnica:</b> Espalda recta, peso en los talones, bajar hasta que los muslos queden paralelos al suelo.<br><b>Progresión:</b> 1. Dominar con peso corporal. 2. Añadir peso (mancuernas, barra). 3. Aumentar repeticiones." },
+            { title: "Estocadas (Lunges)", content: "<b>Técnica:</b> Tronco erguido. La rodilla de adelante no sobrepasa la punta del pie.<br><b>Progresión:</b> 1. Dominar con peso corporal. 2. Añadir peso con mancuernas." },
+            { title: "Sentadillas con Salto", content: "<b>Técnica:</b> Bajar controlado y explotar hacia arriba. Aterrizar suavemente flexionando rodillas.<br><b>Progresión:</b> 1. Aumentar la altura del salto. 2. Reducir el tiempo de contacto con el suelo." },
+            { title: "Saltos al Cajón", content: "<b>Técnica:</b> Usar los brazos para impulsarse. Aterrizar con ambos pies suavemente.<br><b>Progresión:</b> 1. Aumentar la altura del cajón. 2. Realizar saltos más continuos (con seguridad)." },
+            { title: "Plancha", content: "<b>Técnica:</b> Contraer abdomen y glúteos. Que la cadera no se caiga ni se eleve.<br><b>Progresión:</b> 1. Aumentar el tiempo. 2. Probar variaciones (levantar un pie/brazo)." },
+            { title: "HIIT", content: "<b>Técnica:</b> La fase de 'Trabajo' debe ser a máxima intensidad controlada. La recuperación es clave.<br><b>Progresión:</b> 1. Aumentar duración del trabajo. 2. Reducir duración de la recuperación. 3. Aumentar número de rondas." }
+        ];
+
+        const accordionContainer = document.getElementById('accordion-container');
+        accordionData.forEach(item => {
+            const itemEl = document.createElement('div');
+            itemEl.className = 'border border-slate-200 rounded-lg';
+            itemEl.innerHTML = `
+                <div class="accordion-header bg-slate-100 p-4 flex justify-between items-center">
+                    <h4 class="font-semibold">${item.title}</h4>
+                    <span class="transform transition-transform duration-300">▼</span>
+                </div>
+                <div class="accordion-content bg-white p-4 border-t border-slate-200">
+                    <p class="text-slate-600">${item.content}</p>
+                </div>
+            `;
+            accordionContainer.appendChild(itemEl);
+        });
+        
+        document.querySelectorAll('.accordion-header').forEach(header => {
+            header.addEventListener('click', () => {
+                const content = header.nextElementSibling;
+                const icon = header.querySelector('span');
+                
+                document.querySelectorAll('.accordion-content').forEach(c => {
+                    if (c !== content) {
+                       c.style.maxHeight = null;
+                       c.previousElementSibling.querySelector('span').classList.remove('rotate-180');
+                    }
+                });
+                
+                if (content.style.maxHeight) {
+                    content.style.maxHeight = null;
+                    icon.classList.remove('rotate-180');
+                } else {
+                    content.style.maxHeight = content.scrollHeight + "px";
+                    icon.classList.add('rotate-180');
+                }
+            });
+        });
+
+        const ctx = document.getElementById('semanaChart').getContext('2d');
+        const semanaChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Pádel', 'Entr. Físico', 'Descanso Activo', 'Descanso Total'],
+                datasets: [{
+                    label: 'Distribución de la Semana',
+                    data: [3, 2, 1, 1],
+                    backgroundColor: [
+                        '#10b981', // emerald-500
+                        '#38bdf8', // sky-400
+                        '#fcd34d', // amber-300
+                        '#f472b6'  // rose-400
+                    ],
+                    borderColor: '#f8fafc',
+                    borderWidth: 4,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 15,
+                            boxWidth: 12,
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed !== null) {
+                                    label += context.parsed + ' días';
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                cutout: '60%'
+            }
+        });
+    </script>
+
+</body>
+</html>
+
